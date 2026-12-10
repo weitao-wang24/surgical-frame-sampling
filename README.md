@@ -52,6 +52,13 @@ stay within 0.014 at every budget, and keeping about 3 frames costs at most 0.02
 The time-aware model separates the samplers as the budget shrinks: at about 3 frames, evenly spaced frames
 reach 0.764 and random frames 0.680. That gap rests on three random seeds and needs confirmation.
 
+**What the benchmark measures.** Across all 6,042 clips, mapping the annotated instrument to its usual action
+(hook → dissect, grasper → grasp, clipper → clip, scissors → cut) is right 99.1% of the time, so the task is
+largely instrument recognition, and an instrument is probably in view in most frames. That is a likely reason
+the averaging model ignores the sampler, and a reason not to carry the result over to tasks that hinge on brief
+events. `--oracle` adds a window oracle that keeps frames only inside the annotated action; it does no better
+than blind sampling.
+
 ## 2. Fre-Res reimplementation
 
 Fre-Res compresses video tokens by taking frame residuals against anchor frames, applying a temporal DCT and
@@ -70,8 +77,13 @@ truncation is a positional low-pass cut, that token counts reproduce the paper's
 285 P-tokens, 317 total), that smooth motion and noise separate as expected, and that anchor promotion fires
 on a scene cut. `trace_tokens.py` maps each compressed token back to its source frames and image region.
 
-On three clips from two surgical datasets, the first five DCT coefficients held about 35% of the residual
-energy, against 87.3% reported for everyday video. This is a preliminary measurement on few clips.
+On three 64-frame surgical sequences (two from Cholec80, one from JIGSAWS), the first five DCT coefficients
+held about 35% of the residual energy, against 87.3% reported for everyday video. The two numbers are not
+directly comparable, because our residual trajectories are longer (56 frames). Matched on the share of the
+spectrum kept, our sequences hold about 68% to 75%: below the report, but much closer. The event-aware anchors
+never fired: the largest cosine distance between neighbouring frames was 0.049, against a threshold of 0.3.
+These are measurements on three sequences, not an evaluation on a task. The like-for-like test is
+`run_on_video.py --encoder hf --num-frames 24` (16 residual frames) on many more clips.
 
 ## Running the frame-sampling study
 
