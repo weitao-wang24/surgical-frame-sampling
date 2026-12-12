@@ -21,7 +21,7 @@ flowchart LR
 ## Key findings
 
 * **≤ 0.014 macro-F1:** the sampler barely matters for an order-blind model that averages SigLIP features.
-* **0.764 vs 0.680:** at about 3 frames per clip, evenly spaced frames beat random ones for a time-aware transformer (3 seeds, one architecture; needs confirmation).
+* **0.764 vs 0.680:** at about 3 frames per clip, evenly spaced frames beat random ones for a time-aware transformer (3 seeds, one architecture).
 * **99.1%:** the annotated instrument predicts the action label, so the benchmark largely measures instrument recognition, a possible shortcut.
 * **About 70% vs 87.3%:** Fre-Res's low-frequency energy share on three surgical sequences, against the share reported for everyday video.
 
